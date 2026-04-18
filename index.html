@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Z1NTY // Auto Bypass</title>
+    <style>
+        /* Твой неоновый стиль Z1NTY */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background-color: #000;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            color: #0af;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            background-image:
+                linear-gradient(rgba(0, 170, 255, 0.15) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 170, 255, 0.15) 1px, transparent 1px);
+            background-size: 30px 30px;
+            animation: bgMove 20s linear infinite;
+        }
+        @keyframes bgMove {
+            0% { background-position: 0 0; }
+            100% { background-position: 30px 30px; }
+        }
+        .card {
+            max-width: 500px;
+            width: 100%;
+            background: rgba(10, 10, 10, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid #0af;
+            border-radius: 30px;
+            padding: 30px 25px;
+            box-shadow: 0 0 40px rgba(0, 170, 255, 0.3);
+            text-align: center;
+        }
+        h1 {
+            font-size: 26px;
+            margin-bottom: 15px;
+            text-shadow: 0 0 15px #0af, 0 0 30px #0af;
+            letter-spacing: 2px;
+        }
+        .desc {
+            color: #ccc;
+            margin-bottom: 25px;
+            font-size: 15px;
+            border-left: 3px solid #0af;
+            padding-left: 15px;
+            text-align: left;
+        }
+        .input-field {
+            width: 100%;
+            padding: 16px 20px;
+            background: #000;
+            border: 2px solid #0af;
+            border-radius: 50px;
+            color: #0af;
+            font-size: 14px;
+            outline: none;
+            margin-bottom: 25px;
+            box-shadow: 0 0 15px #0af;
+            transition: 0.3s;
+        }
+        .input-field:focus {
+            box-shadow: 0 0 25px #0af, 0 0 50px #0af;
+            border-color: #fff;
+        }
+        .input-field::placeholder {
+            color: #0af;
+            opacity: 0.5;
+            font-size: 13px;
+        }
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 16px;
+            background: transparent;
+            border: 2px solid #0af;
+            border-radius: 50px;
+            color: #0af;
+            font-size: 20px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 0 20px #0af;
+            text-shadow: 0 0 10px #0af;
+            text-decoration: none;
+            text-align: center;
+        }
+        .btn:hover {
+            background: #0af;
+            color: #000;
+            box-shadow: 0 0 40px #0af;
+            transform: scale(1.02);
+        }
+        .hint {
+            margin-top: 20px;
+            color: #888;
+            font-size: 13px;
+        }
+        .auto-note {
+            color: #0f0;
+            margin-top: 10px;
+            font-size: 14px;
+            text-shadow: 0 0 10px #0f0;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>⚡ Z1NTY AUTO BYPASS ⚡</h1>
+        <div class="desc">
+            Вставь ссылку Plato Relay. Сайт сам откроет bypass.tools, вставит ссылку и НАЖМЁТ «Bypass».
+        </div>
+        <input type="text" id="platoLink" class="input-field" placeholder="https://auth.platorelay.com/a?d=...">
+        <button class="btn" onclick="startAutoBypass()">🤖 АВТО-ОБХОД</button>
+        <div class="hint">
+            Откроется окно bypass.tools. Если появится капча — пройди руками.
+        </div>
+        <div class="auto-note" id="status"></div>
+    </div>
+
+    <script>
+        function startAutoBypass() {
+            const link = document.getElementById('platoLink').value.trim();
+            if (!link) {
+                alert('Вставь ссылку!');
+                return;
+            }
+
+            document.getElementById('status').innerText = ' ⏳ Открываю bypass.tools...';
+
+            // Формируем URL с уже вставленной ссылкой
+            const bypassUrl = `https://bypass.tools/?url=${encodeURIComponent(link)}`;
+
+            // Открываем в новой вкладке
+            const newWindow = window.open(bypassUrl, '_blank');
+
+            // Даём сайту загрузиться (5 секунд)
+            setTimeout(() => {
+                // Пытаемся "нажать" кнопку Bypass через JavaScript в новой вкладке
+                // Это сработает, ТОЛЬКО ЕСЛИ bypass.tools не блокирует iframe/cors.
+                // Мы используем простой скрипт, который попытается найти кнопку и кликнуть.
+                const script = `
+                    setTimeout(() => {
+                        const btn = document.querySelector('button[type="submit"], button:contains("Bypass"), button.btn-primary, button.btn-success');
+                        if (btn) {
+                            btn.click();
+                            document.body.innerHTML += '<div style="position:fixed;top:10px;right:10px;background:#0f0;color:#000;padding:5px 10px;border-radius:20px;z-index:9999;">✅ Автоклик сработал! Жди ключ.</div>';
+                        } else {
+                            document.body.innerHTML += '<div style="position:fixed;top:10px;right:10px;background:#f00;color:#fff;padding:5px 10px;border-radius:20px;z-index:9999;">❌ Не нашел кнопку. Нажми «Bypass» руками.</div>';
+                        }
+                    }, 2000);
+                `;
+
+                // Пытаемся выполнить скрипт в новом окне (может быть заблокировано CORS)
+                try {
+                    newWindow.eval(script);
+                    document.getElementById('status').innerText = '✅ Окно открыто. Скрипт авто-клика запущен.';
+                } catch (e) {
+                    document.getElementById('status').innerText = '⚠️ Не удалось автоматически нажать. Нажми «Bypass» руками.';
+                }
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
